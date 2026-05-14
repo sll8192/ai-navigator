@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vite/
+*.log
+.DS_Store
+__pycache__/
+*.pyc
+cache/
+llm_config.json
+server.log
+vite.log
+tsconfig.tsbuildinfo
+.env
