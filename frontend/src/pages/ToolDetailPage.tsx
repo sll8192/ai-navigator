@@ -1,3 +1,4 @@
+import { CompareButton } from '../components/Comparison';
 import FavoriteButton from '../components/FavoriteButton';
 import { useParams, useNavigate } from 'react-router';
 import {
@@ -114,6 +115,7 @@ export default function ToolDetailPage({ categories }: { categories: Category[] 
         {/* Body */}
         <div className="p-5 sm:p-8">
           <div className="flex items-center gap-1 mb-4">
+            <CompareButton tool={tool} />
             <FavoriteButton tool={tool} />
             <button className="text-sm hover:underline" onClick={() => navigate('/tools?filter=saved')}>我的收藏</button>
           </div>

@@ -1,3 +1,4 @@
+import { CompareButton } from './Comparison';
 import { Link } from 'react-router';
 import FavoriteButton from './FavoriteButton';
 import { Tool } from '../types';
@@ -67,6 +68,7 @@ export default function ToolCard({ tool }: ToolCardProps) {
           </p>
         </div>
       </Link>
+      <CompareButton tool={tool} />
       <FavoriteButton tool={tool} />
     </article>
   );

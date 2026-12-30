@@ -1,3 +1,4 @@
+import { ComparisonProvider, ComparePage } from './components/Comparison';
 import { FavoritesProvider } from './hooks/useFavorites';
 import { useState, useEffect } from 'react';
 import { Routes, Route } from 'react-router';
@@ -38,6 +39,7 @@ function Layout() {
             <Route path="/" element={<HomePage {...home} />} />
             <Route path="/tools" element={<ToolsPage categories={categories} />} />
             <Route path="/tool/:id" element={<ToolDetailPage categories={categories} />} />
+            <Route path="/compare" element={<ComparePage categories={categories} loading={home.loading} error={home.error} />} />
             <Route path="/github" element={<GitHubPage />} />
             <Route path="/news" element={<NewsPage />} />
           </Routes>
@@ -49,5 +51,9 @@ function Layout() {
 }
 
 export default function App() {
-  return <FavoritesProvider><Layout /></FavoritesProvider>;
+  return (
+    <FavoritesProvider>
+      <ComparisonProvider><Layout /></ComparisonProvider>
+    </FavoritesProvider>
+  );
 }

@@ -162,3 +162,46 @@ body {
 .tool-action:hover { background: var(--bg-hover); }
 .tool-action[aria-pressed="true"] { color: #4f46e5; background: #eef2ff; }
 .dark .tool-action[aria-pressed="true"] { color: #c7d2fe; background: #312e81; }
+
+body:has(.compare-tray) { padding-bottom: 92px; }
+.compare-tray {
+  position: fixed;
+  z-index: 40;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  max-width: calc(100% - 24px);
+  width: max-content;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-lg);
+  font-size: 14px;
+}
+.comparison {
+  width: 100%;
+  background: var(--bg-card);
+  font-size: 14px;
+  text-align: left;
+  line-height: 1.8;
+}
+.comparison :is(th, td) {
+  min-width: 14rem;
+  padding: 16px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-color);
+  overflow-wrap: anywhere;
+}
+.comparison th:first-child {
+  position: sticky;
+  left: 0;
+  min-width: 4rem;
+  width: 5rem;
+  background: var(--bg-hover);
+}
+.comparison thead th { font-size: 16px; background: var(--bg-active); }
+.comparison tbody tr:last-child > * { border-bottom: none; }
