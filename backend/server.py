@@ -1274,8 +1274,8 @@ class RequestHandler(BaseHTTPRequestHandler):
 
 if __name__ == '__main__':
     PORT = 3001
-    server = HTTPServer(('0.0.0.0', PORT), RequestHandler)
-    print(f'\n  AI Navigator Backend running on http://localhost:{PORT}')
+    server = HTTPServer(('127.0.0.1', PORT), RequestHandler)
+    print(f'\n  AI Navigator Backend running on http://127.0.0.1:{PORT}')
     print(f'  Tools: {len(TOOLS_CATALOG)} | Providers: {len(LLM_PROVIDERS)}')
     print(f'  Config persisted to: {CONFIG_FILE}')
     print(f'  APIs:')
