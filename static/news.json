@@ -1,0 +1,50 @@
+[
+  {
+    "title": "MiniCPM-o 5.5 调用工具时也能听你改口",
+    "source": "OpenBMB",
+    "date": "2026.12.30 整理",
+    "url": "https://huggingface.co/openbmb/MiniCPM-o-5_5"
+  },
+  {
+    "title": "SeedWorld 能分别控制镜头和物体运动",
+    "source": "字节跳动 Seed",
+    "date": "2026.12.30 整理",
+    "url": "https://seed.bytedance.com/zh/seedworld"
+  },
+  {
+    "title": "vLLM 减少 Molmo 看图时的显存占用",
+    "source": "vLLM",
+    "date": "2026.12.30 整理",
+    "url": "https://github.com/vllm-project/vllm/pull/78774"
+  },
+  {
+    "title": "Kimi K3.2 Flash 开放五档推理强度",
+    "source": "Kimi 开放平台",
+    "date": "2026.12.30 整理",
+    "url": "https://platform.kimi.com/docs/guide/kimi-k3-2-flash-quickstart"
+  },
+  {
+    "title": "TinyASR 让语音转写在手机和浏览器里运行",
+    "source": "Telegram",
+    "date": "2026.12.30 整理",
+    "url": "https://huggingface.co/TelegramMessenger/TinyASR/blob/main/README.md"
+  },
+  {
+    "title": "MAGI-2 开放音视频生成模型权重",
+    "source": "Sand.ai",
+    "date": "2026.12.29 整理",
+    "url": "https://github.com/SandAI-org/MAGI-2"
+  },
+  {
+    "title": "DT-OCR 让公式和表格也能复制",
+    "source": "蚂蚁数科",
+    "date": "2026.12.29 整理",
+    "url": "https://huggingface.co/inclusionAI/DT-OCR-1.0"
+  },
+  {
+    "title": "Ling-3.3-flash 支持百万级上下文",
+    "source": "inclusionAI",
+    "date": "2026.12.29 整理",
+    "url": "https://huggingface.co/inclusionAI/Ling-3.3-flash"
+  }
+]
