@@ -1,8 +1,8 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { Category, Tool, GitHubRepo, AINews, HomeData } from '../types';
 import {
-  fetchHomeData, fetchCategories, fetchTools, fetchToolDetail,
-  searchTools, fetchGithubTrending, fetchAINews, fetchHotTools
+  fetchHomeData, fetchTools, fetchToolDetail,
+  fetchGithubTrending, fetchAINews, fetchHotTools
 } from '../services/api';
 
 export function useHomeData() {
@@ -21,37 +21,6 @@ export function useHomeData() {
   }, []);
 
   return { data, loading, error };
-}
-
-export function useCategories() {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetchHomeData()
-      .then(res => {
-        if (res.success && res.data) setCategories(res.data.categories || []);
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
-
-  return { categories, loading, error };
-}
-
-export function useAllTools() {
-  const [tools, setTools] = useState<Tool[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchTools()
-      .then(res => { if (res.success) setTools(res.data); })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
-
-  return { tools, loading };
 }
 
 export function useGithubTrending() {
@@ -98,27 +67,35 @@ export function useHotTools() {
   return { data, loading };
 }
 
-export function useToolSearch() {
-  const [results, setResults] = useState<Tool[]>([]);
-  const [searching, setSearching] = useState(false);
+export function useToolList(keyword: string, category: string, hot: boolean) {
+  const [tools, setTools] = useState<Tool[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
-  const search = useCallback(async (keyword: string, categoryId?: string) => {
-    if (!keyword.trim()) {
-      setResults([]);
-      return;
-    }
-    setSearching(true);
-    try {
-      const res = await searchTools(keyword, categoryId);
-      if (res.success) setResults(res.data);
-    } catch {
-      setResults([]);
-    } finally {
-      setSearching(false);
-    }
-  }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    setLoading(true);
+    setFailed(false);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetchTools(keyword, category, hot, signal);
+        if (!res.success) throw new Error(res.message);
+        if (!signal.aborted) setTools(res.data);
+      } catch {
+        if (!signal.aborted) setFailed(true);
+      } finally {
+        if (!signal.aborted) setLoading(false);
+      }
+    }, keyword ? 200 : 0);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [keyword, category, hot, attempt]);
 
-  return { results, searching, search };
+  return { tools, loading, failed, retry: () => setAttempt(n => n + 1) };
 }
 
 export function useToolDetail(id: string) {
@@ -127,13 +104,19 @@ export function useToolDetail(id: string) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(null);
+    setData(null);
     fetchToolDetail(id)
       .then(res => {
+        if (!active) return;
         if (res.success) setData(res.data);
         else setError(res.message || '工具不存在');
       })
-      .catch(err => setError(err.message))
-      .finally(() => setLoading(false));
+      .catch(err => { if (active) setError(err.message); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, [id]);
 
   return { data, loading, error };

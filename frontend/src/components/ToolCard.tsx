@@ -46,6 +46,7 @@ export default function ToolCard({ tool }: ToolCardProps) {
       >
         {tool.image ? (
           <img
+            loading="lazy"
             src={tool.image}
             alt={tool.name}
             className="w-full h-full rounded-xl object-cover"

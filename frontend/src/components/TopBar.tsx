@@ -1,3 +1,4 @@
+import { useNavigate, useLocation } from 'react-router';
 import { useState, useEffect } from 'react';
 import { Search, Moon, Sun, Sparkles } from 'lucide-react';
 import ModelConfigModal from './ModelConfigModal';
@@ -16,6 +17,8 @@ interface TopBarProps {
 }
 
 export default function TopBar({ onDarkModeToggle, darkMode }: TopBarProps) {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [aiRecommendOpen, setAiRecommendOpen] = useState(false);
   const [modelConfigOpen, setModelConfigOpen] = useState(false);
   const [reverseEngineerOpen, setReverseEngineerOpen] = useState(false);
@@ -111,7 +114,7 @@ export default function TopBar({ onDarkModeToggle, darkMode }: TopBarProps) {
 
           {/* 搜索框 */}
           <div
-            className="flex items-center gap-2 px-3 py-2 rounded-xl border flex-1 max-w-md"
+            className="flex items-center gap-2 px-3 py-2 rounded-xl border min-w-0 flex-1 max-w-md"
             style={{
               background: 'var(--bg-card)',
               borderColor: 'var(--border-color)',
@@ -119,14 +122,19 @@ export default function TopBar({ onDarkModeToggle, darkMode }: TopBarProps) {
           >
             <Search size={16} style={{ color: 'var(--text-tertiary)', flexShrink: 0 }} />
             <input
-              type="text"
+              type="search"
+              key={location.pathname}
+              aria-label="全站搜索"
               placeholder="搜索 AI 工具..."
               className="bg-transparent border-none outline-none text-sm flex-1 min-w-0"
               style={{ color: 'var(--text-primary)' }}
               onKeyDown={e => {
-                if (e.key === 'Enter') {
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
                   const q = (e.target as HTMLInputElement).value.trim();
-                  if (q) window.location.href = `/tools?keyword=${encodeURIComponent(q)}`;
+                  if (q) {
+                    navigate(`/tools?search=${encodeURIComponent(q)}`);
+                    e.currentTarget.value = '';
+                  }
                 }
               }}
             />

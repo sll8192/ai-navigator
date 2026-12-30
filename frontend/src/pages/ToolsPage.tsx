@@ -1,92 +1,71 @@
-import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Search } from 'lucide-react';
-import { useAllTools, useToolSearch } from '../hooks/useData';
+import { Search, X } from 'lucide-react';
+import { useToolList } from '../hooks/useData';
 import ToolGrid from '../components/ToolGrid';
-import { Category, Tool } from '../types';
-import { fetchHomeData } from '../services/api';
+import { Category } from '../types';
 
-interface ToolsPageProps {
-  categories?: Category[];
-}
+const scopes = [
+  { key: '', label: '全部工具' },
+  { key: 'hot', label: '热门工具' },
+];
 
-export default function ToolsPage({ categories: propCategories }: ToolsPageProps) {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { tools: allTools, loading: loadingAll } = useAllTools();
-  const { results, searching, search } = useToolSearch();
-  const [categories, setCategories] = useState<Category[]>(propCategories || []);
+export default function ToolsPage({ categories }: { categories: Category[] }) {
+  const [params, setParams] = useSearchParams();
+  const query = params.get('search') ?? params.get('keyword') ?? '';
+  const category = params.get('category') ?? '';
+  const scope = scopes.find(item => item.key === params.get('filter')) ?? scopes[0];
+  const { tools, loading, failed, retry } = useToolList(query.trim(), category, scope.key === 'hot');
+  const current = categories.find(cat => [cat.name, cat.slug, cat.id].includes(category));
 
-  const searchQuery = searchParams.get('search') || '';
-  const categoryFilter = searchParams.get('filter');
-
-  useEffect(() => {
-    if (propCategories?.length) return;
-    fetchHomeData().then((res: any) => {
-      if (res.success) setCategories(res.data.categories || []);
-    });
-  }, [propCategories]);
-
-  useEffect(() => {
-    if (searchQuery) {
-      search(searchQuery);
-    }
-  }, [searchQuery, search]);
-
-  let displayTools: Tool[] = [];
-  let title = '全部工具';
-  let loading = loadingAll;
-
-  if (searchQuery) {
-    displayTools = results;
-    title = `搜索"${searchQuery}"的结果（${results.length}）`;
-    loading = searching;
-  } else if (categoryFilter === 'hot') {
-    displayTools = allTools.filter((t: Tool) => t.tags?.includes('hot') || t.tags?.includes('热门'));
-    title = '热门工具';
-  } else {
-    displayTools = allTools;
-    title = `全部工具（${allTools.length}）`;
+  function update(key: string, value: string) {
+    const next = new URLSearchParams(params);
+    next.delete('keyword');
+    if (query) next.set('search', query);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace: key === 'search' });
   }
 
-  const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    const q = formData.get('q') as string;
-    if (q?.trim()) {
-      setSearchParams({ search: q.trim() });
-    } else {
-      setSearchParams({});
-    }
-  };
-
   return (
-    <div className="space-y-4 animate-fade-in">
-      <form onSubmit={handleSearch} className="flex items-center gap-3">
-        <div className="relative flex-1 max-w-md">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)]" />
-          <input
-            name="q"
-            type="text"
-            defaultValue={searchQuery}
-            placeholder="搜索工具名称或描述..."
-            className="w-full h-9 pl-9 pr-4 rounded-full text-sm
-              bg-[var(--bg-card)] border border-[var(--border-color)]
-              text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]
-              focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)]
-              transition-all"
-          />
-        </div>
-        {searchQuery && (
-          <button
-            onClick={() => setSearchParams({})}
-            className="text-xs text-[var(--color-primary)] hover:underline"
-          >
-            清除搜索
+    <div className="space-y-5 animate-fade-in">
+      <div className="flex flex-wrap items-center gap-2">
+        {scopes.map(item => (
+          <button key={item.key} aria-pressed={scope.key === item.key}
+            onClick={() => update('filter', item.key)}
+            className="rounded-full px-4 py-2 text-sm font-medium bg-[var(--bg-card)] aria-pressed:bg-indigo-600 aria-pressed:text-white">
+            {item.label}
           </button>
-        )}
-      </form>
-
-      <ToolGrid tools={displayTools} loading={loading} title={title} />
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <div className="relative flex-1 min-w-[12rem] max-w-xl">
+          <Search size={17} className="absolute left-3 top-3 text-[var(--text-secondary)]" />
+          <input aria-label="筛选工具" value={query} onChange={e => update('search', e.target.value)}
+            placeholder="搜索名称、描述或标签，可输入多个词"
+            className="w-full h-10 pl-10 pr-10 rounded-xl text-sm bg-[var(--bg-card)] border border-[var(--border-color)]" />
+          {query && <button aria-label="清除搜索" onClick={() => update('search', '')}
+            className="absolute right-0 top-0 p-3"><X size={16} /></button>}
+        </div>
+        <select aria-label="工具分类" value={current?.id ?? category}
+          onChange={e => update('category', e.target.value)}
+          className="rounded-xl text-sm px-3 h-10 bg-[var(--bg-card)] border border-[var(--border-color)]">
+          <option value="">全部分类</option>
+          {category && !current && <option value={category}>未知分类</option>}
+          {categories.map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
+        </select>
+        {(category || query) && <button className="text-sm underline" onClick={() =>
+          setParams(scope.key ? { filter: scope.key } : {})}>重置筛选</button>}
+      </div>
+      {failed ? (
+        <div role="alert">加载失败，请检查网络连接。 <button className="underline" onClick={retry}>重新加载</button></div>
+      ) : (
+        <>
+          <h1 aria-live="polite" className="text-lg font-bold">
+            {scope.label} · {loading ? '搜索中…' : `${tools.length} 款`}
+          </h1>
+          <ToolGrid tools={tools} loading={loading} emptyText="没有匹配的工具，试试更短的关键词或切换分类。" />
+        </>
+      )}
     </div>
   );
 }

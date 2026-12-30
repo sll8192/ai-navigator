@@ -7,7 +7,6 @@ import {
 } from 'lucide-react';
 import { useHomeData } from '../hooks/useData';
 import ToolGrid from '../components/ToolGrid';
-import AIRecommendModal from '../components/AIRecommendModal';
 import ModelConfigModal from '../components/ModelConfigModal';
 import { Category, Tool, GitHubRepo, AINews, AIRecommendResult, RecommendedTool, LLMConfig } from '../types';
 import { aiRecommend, getLLMConfig } from '../services/api';
@@ -28,15 +27,12 @@ const QUICK_QUERIES = [
   '小程序商城 AI 方案',
 ];
 
-export default function HomePage() {
-  const { data, loading } = useHomeData();
+export default function HomePage({ data, loading, error }: ReturnType<typeof useHomeData>) {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const categoryParam = searchParams.get('category');
+  const selectedCategory = searchParams.get('category');
 
   // AI 推荐状态
-  const [aiModalOpen, setAiModalOpen] = useState(false);
   const [configModalOpen, setConfigModalOpen] = useState(false);
   const [hasLlmKey, setHasLlmKey] = useState(false);
   const [llmModel, setLlmModel] = useState('');
@@ -54,15 +50,7 @@ export default function HomePage() {
         setLlmModel(res.data.model || '');
       }
     });
-    // 监听自定义事件（来自 Sidebar）
-    const handler = () => setAiModalOpen(true);
-    window.addEventListener('open-ai-recommend', handler);
-    return () => window.removeEventListener('open-ai-recommend', handler);
   }, []);
-
-  useEffect(() => {
-    if (categoryParam) setSelectedCategory(categoryParam);
-  }, [categoryParam]);
 
   const categories: Category[] = data?.categories || [];
   const hotTools: Tool[] = data?.hot_tools || [];
@@ -75,10 +63,8 @@ export default function HomePage() {
 
   const handleCategoryClick = (slug: string) => {
     if (selectedCategory === slug) {
-      setSelectedCategory(null);
       navigate('/');
     } else {
-      setSelectedCategory(slug);
       navigate(`/?category=${encodeURIComponent(slug)}`);
     }
   };
@@ -144,6 +130,12 @@ export default function HomePage() {
     refreshLlmState();
   };
 
+  if (error) return (
+    <div role="alert" className="py-16 text-center">
+      无法加载工具目录，<button className="underline" onClick={() => window.location.reload()}>重新加载</button>
+    </div>
+  );
+
   if (loading) {
     return (
       <div className="animate-pulse space-y-8">
@@ -161,7 +153,7 @@ export default function HomePage() {
     <div className="space-y-8 animate-fade-in">
       {/* Hero Banner - AI 推荐入口（最显眼位置） */}
       <div
-        className="rounded-2xl p-8 text-white relative overflow-hidden"
+        className="rounded-2xl p-4 sm:p-8 text-white relative overflow-hidden"
         style={{ background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 40%, #a855f7 100%)' }}
       >
         <div className="absolute inset-0 opacity-10"
@@ -404,7 +396,7 @@ export default function HomePage() {
       <div>
         <div className="flex items-center gap-2.5 flex-wrap">
           <button
-            onClick={() => { setSelectedCategory(null); navigate('/'); }}
+            onClick={() => navigate('/')}
             className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-150
               ${!selectedCategory
                 ? 'bg-[var(--color-primary)] text-white shadow-sm'
@@ -444,7 +436,7 @@ export default function HomePage() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2.5">
               <Github size={18} className="text-[var(--text-secondary)]" />
-              <h3 className="text-base font-bold text-[var(--text-primary)]">GitHub 热门项目</h3>
+              <h3 className="text-base font-bold text-[var(--text-primary)]">GitHub 热门项目 · 快照</h3>
             </div>
             <button
               onClick={() => navigate('/github')}
@@ -500,7 +492,7 @@ export default function HomePage() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2.5">
               <Newspaper size={18} className="text-[var(--text-secondary)]" />
-              <h3 className="text-base font-bold text-[var(--text-primary)]">AI 快讯</h3>
+              <h3 className="text-base font-bold text-[var(--text-primary)]">AI 快讯 · 快照</h3>
             </div>
             <button
               onClick={() => navigate('/news')}
@@ -539,16 +531,6 @@ export default function HomePage() {
           </div>
         </div>
       </div>
-
-      {/* AI 推荐对话框（完整版） */}
-      <AIRecommendModal
-        open={aiModalOpen}
-        onClose={() => setAiModalOpen(false)}
-        onOpenConfig={() => setConfigModalOpen(true)}
-        onOpenReverseEngineer={() => window.dispatchEvent(new CustomEvent('open-reverse-engineer'))}
-        onOpenCostEvaluation={(s) => window.dispatchEvent(new CustomEvent('open-cost-evaluation', { detail: s }))}
-        onShowScaffold={(r) => window.dispatchEvent(new CustomEvent('show-scaffold-result', { detail: r }))}
-      />
 
       {/* 模型配置对话框 */}
       <ModelConfigModal

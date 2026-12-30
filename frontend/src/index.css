@@ -143,3 +143,8 @@ body {
   padding: 28px 32px;
   max-width: 100%;
 }
+
+@media (max-width: 767px) {
+  .sidebar { display: none; }
+  .main-content { padding: 16px; }
+}

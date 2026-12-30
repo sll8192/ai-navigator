@@ -6,8 +6,6 @@ import {
 import { useToolDetail } from '../hooks/useData';
 import ToolGrid from '../components/ToolGrid';
 import { Tool, Category } from '../types';
-import { fetchHomeData, fetchCategory } from '../services/api';
-import { useEffect, useState } from 'react';
 
 function getInitial(name: string) {
   return name.charAt(0).toUpperCase();
@@ -31,24 +29,13 @@ function getToolColor(name: string) {
   return colors[Math.abs(hash) % colors.length];
 }
 
-export default function ToolDetailPage() {
+export default function ToolDetailPage({ categories }: { categories: Category[] }) {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: tool, loading, error } = useToolDetail(id || '');
-  const [relatedTools, setRelatedTools] = useState<Tool[]>([]);
-  const [sameCategoryTools, setSameCategoryTools] = useState<Tool[]>([]);
-
-  // 加载同类工具
-  useEffect(() => {
-    if (!tool?.category_slug) return;
-    fetchCategory(tool.category_slug).then((res: any) => {
-      if (res.success && res.data?.tools) {
-        setSameCategoryTools(
-          res.data.tools.filter((t: Tool) => t.id !== tool.id).slice(0, 8)
-        );
-      }
-    });
-  }, [tool]);
+  const sameCategoryTools = categories
+    .find(cat => (cat.slug || cat.name) === tool?.category_slug)
+    ?.tools.filter(item => item.id !== tool?.id).slice(0, 8) ?? [];
 
   if (loading) {
     return (
@@ -88,7 +75,7 @@ export default function ToolDetailPage() {
       {/* Main Card */}
       <div className="bg-[var(--bg-card)] rounded-2xl border border-[var(--border-color)] shadow-[var(--shadow-md)] overflow-hidden">
         {/* Header with gradient */}
-        <div className="px-8 py-10" style={{ background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)' }}>
+        <div className="px-5 py-7 sm:px-8 sm:py-10" style={{ background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)' }}>
           <div className="flex items-start gap-6">
             {/* Logo */}
             <div className={`w-20 h-20 rounded-2xl flex items-center justify-center flex-shrink-0
@@ -112,7 +99,7 @@ export default function ToolDetailPage() {
             </div>
 
             <div className="flex-1 min-w-0">
-              <h1 className="text-3xl font-bold text-white mb-2">{tool.name}</h1>
+              <h1 className="text-2xl sm:text-3xl break-words font-bold text-white mb-2">{tool.name}</h1>
               {tool.category && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white/90 text-sm">
                   <FolderOpen size={14} />
@@ -124,7 +111,7 @@ export default function ToolDetailPage() {
         </div>
 
         {/* Body */}
-        <div className="px-8 py-8">
+        <div className="p-5 sm:p-8">
           {/* Description */}
           <div className="mb-8">
             <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-3">简介</h2>
@@ -139,13 +126,14 @@ export default function ToolDetailPage() {
               <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-3">标签</h2>
               <div className="flex flex-wrap gap-2">
                 {tool.tags.map((tag, i) => (
-                  <span
+                  <button
+                    onClick={() => navigate(`/tools?search=${encodeURIComponent(tag)}`)}
                     key={i}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[var(--color-primary-bg)] text-[var(--color-primary)] text-sm font-medium"
                   >
                     <Tag size={13} />
                     {tag}
-                  </span>
+                  </button>
                 ))}
               </div>
             </div>

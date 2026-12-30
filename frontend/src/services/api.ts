@@ -6,8 +6,8 @@ import {
 
 const BASE_URL = '/api';
 
-async function apiGet<T>(url: string): Promise<ApiResponse<T>> {
-  const res = await fetch(`${BASE_URL}${url}`);
+async function apiGet<T>(url: string, signal?: AbortSignal): Promise<ApiResponse<T>> {
+  const res = await fetch(`${BASE_URL}${url}`, { signal });
   return res.json();
 }
 
@@ -21,7 +21,7 @@ async function apiPost<T>(url: string, body: Record<string, unknown>): Promise<A
 }
 
 export function fetchHomeData() {
-  return apiGet<HomeData>('/home');
+  return apiGet<HomeData>('/home?snapshot=1');
 }
 
 export function fetchCategories() {
@@ -32,8 +32,10 @@ export function fetchCategory(slug: string) {
   return apiGet<Category>(`/category?slug=${encodeURIComponent(slug)}`);
 }
 
-export function fetchTools() {
-  return apiGet<Tool[]>('/tools');
+export function fetchTools(keyword: string, category: string, hot: boolean, signal: AbortSignal) {
+  const params = new URLSearchParams({ keyword, category });
+  if (hot) params.set('filter', 'hot');
+  return apiGet<Tool[]>(`/tools?${params}`, signal);
 }
 
 export function fetchToolDetail(id: string) {

@@ -18,8 +18,8 @@ function Layout() {
     }
     return false;
   });
-  const { data } = useHomeData();
-  const categories: Category[] = data?.categories || [];
+  const home = useHomeData();
+  const categories: Category[] = home.data?.categories || [];
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
@@ -35,9 +35,9 @@ function Layout() {
         <Sidebar categories={categories} />
         <main className="main-content">
           <Routes>
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={<HomePage {...home} />} />
             <Route path="/tools" element={<ToolsPage categories={categories} />} />
-            <Route path="/tool/:id" element={<ToolDetailPage />} />
+            <Route path="/tool/:id" element={<ToolDetailPage categories={categories} />} />
             <Route path="/github" element={<GitHubPage />} />
             <Route path="/news" element={<NewsPage />} />
           </Routes>
