@@ -1,3 +1,4 @@
+import { useFavorites } from '../hooks/useFavorites';
 import { useSearchParams } from 'react-router';
 import { Search, X } from 'lucide-react';
 import { useToolList } from '../hooks/useData';
@@ -7,6 +8,7 @@ import { Category } from '../types';
 const scopes = [
   { key: '', label: '全部工具' },
   { key: 'hot', label: '热门工具' },
+  { key: 'saved', label: '我的收藏' },
 ];
 
 export default function ToolsPage({ categories }: { categories: Category[] }) {
@@ -15,6 +17,9 @@ export default function ToolsPage({ categories }: { categories: Category[] }) {
   const category = params.get('category') ?? '';
   const scope = scopes.find(item => item.key === params.get('filter')) ?? scopes[0];
   const { tools, loading, failed, retry } = useToolList(query.trim(), category, scope.key === 'hot');
+  const { ids, temporary } = useFavorites();
+  const saved = scope.key === 'saved';
+  const visible = saved ? tools.filter(tool => ids.has(tool.id)) : tools;
   const current = categories.find(cat => [cat.name, cat.slug, cat.id].includes(category));
 
   function update(key: string, value: string) {
@@ -61,9 +66,14 @@ export default function ToolsPage({ categories }: { categories: Category[] }) {
       ) : (
         <>
           <h1 aria-live="polite" className="text-lg font-bold">
-            {scope.label} · {loading ? '搜索中…' : `${tools.length} 款`}
+            {scope.label} · {loading ? '搜索中…' : `${visible.length} 款`}
           </h1>
-          <ToolGrid tools={tools} loading={loading} emptyText="没有匹配的工具，试试更短的关键词或切换分类。" />
+          {saved && <p className="text-sm text-[var(--text-secondary)]" role="status">
+            {temporary ? '无法写入浏览器存储，本次更改仅在当前页面有效。' : '收藏仅保存在当前浏览器中。'}
+          </p>}
+          <ToolGrid tools={visible} loading={loading} emptyText={saved && !ids.size
+            ? '点击工具旁的书签图标，即可在这里找到它。'
+            : '没有匹配的工具，试试更短的关键词或切换分类。'} />
         </>
       )}
     </div>

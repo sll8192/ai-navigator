@@ -148,3 +148,17 @@ body {
   .sidebar { display: none; }
   .main-content { padding: 16px; }
 }
+
+.tool-action {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--text-secondary);
+}
+.tool-action:hover { background: var(--bg-hover); }
+.tool-action[aria-pressed="true"] { color: #4f46e5; background: #eef2ff; }
+.dark .tool-action[aria-pressed="true"] { color: #c7d2fe; background: #312e81; }

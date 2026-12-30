@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ExternalLink } from 'lucide-react';
+import FavoriteButton from './FavoriteButton';
 import { Tool } from '../types';
 
 function getInitial(name: string) {
@@ -32,47 +32,42 @@ export default function ToolCard({ tool }: ToolCardProps) {
   const toolId = tool.id || encodeURIComponent(tool.name);
 
   return (
-    <Link
-      to={`/tool/${toolId}`}
-      className="group flex items-center gap-4 p-4 rounded-xl
-        bg-[var(--bg-card)] border border-[var(--border-light)]
-        shadow-[var(--shadow-sm)]
-        hover:shadow-[var(--shadow-md)] hover:border-[var(--border-color)] hover:-translate-y-0.5
-        transition-all duration-200 animate-fade-in"
-    >
-      {/* Logo */}
-      <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 text-xl font-bold
-        ${tool.image ? '' : getToolColor(tool.name)}`}
-      >
-        {tool.image ? (
-          <img
-            loading="lazy"
-            src={tool.image}
-            alt={tool.name}
-            className="w-full h-full rounded-xl object-cover"
-            onError={(e) => {
-              (e.target as HTMLImageElement).style.display = 'none';
-              (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
-            }}
-          />
-        ) : null}
-        <span className={`text-xl font-bold ${tool.image ? 'hidden' : ''}`}>
-          {getInitial(tool.name)}
-        </span>
-      </div>
+    <article className="group flex items-center rounded-xl pr-2 bg-[var(--bg-card)]
+      border border-[var(--border-light)] shadow-[var(--shadow-sm)]
+      hover:shadow-[var(--shadow-md)] hover:border-[var(--border-color)] transition-all">
+      <Link to={`/tool/${toolId}`} className="flex flex-1 min-w-0 items-center gap-3 p-4 pr-1">
+        {/* Logo */}
+        <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 text-xl font-bold
+          ${tool.image ? '' : getToolColor(tool.name)}`}
+        >
+          {tool.image ? (
+            <img
+              loading="lazy"
+              src={tool.image}
+              alt={tool.name}
+              className="w-full h-full rounded-xl object-cover"
+              onError={(e) => {
+                (e.target as HTMLImageElement).style.display = 'none';
+                (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
+              }}
+            />
+          ) : null}
+          <span className={`text-xl font-bold ${tool.image ? 'hidden' : ''}`}>
+            {getInitial(tool.name)}
+          </span>
+        </div>
 
-      {/* Info */}
-      <div className="flex-1 min-w-0">
-        <h3 className="text-base font-bold text-[var(--text-primary)] truncate group-hover:text-[var(--color-primary)] transition-colors">
-          {tool.name}
-        </h3>
-        <p className="text-sm text-[var(--text-secondary)] mt-1 line-clamp-1 leading-relaxed">
-          {tool.description}
-        </p>
-      </div>
-
-      {/* Arrow */}
-      <ExternalLink size={15} className="text-[var(--text-tertiary)] opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
-    </Link>
+        {/* Info */}
+        <div className="flex-1 min-w-0">
+          <h3 className="text-base font-bold text-[var(--text-primary)] truncate group-hover:text-[var(--color-primary)] transition-colors">
+            {tool.name}
+          </h3>
+          <p className="text-sm text-[var(--text-secondary)] mt-1 line-clamp-1 leading-relaxed">
+            {tool.description}
+          </p>
+        </div>
+      </Link>
+      <FavoriteButton tool={tool} />
+    </article>
   );
 }

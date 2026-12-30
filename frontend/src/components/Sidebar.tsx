@@ -4,7 +4,7 @@ import {
   PenLine, Image, Video, Briefcase, MessageCircle, Bot, Code,
   Layers, Palette, Music, Search, GraduationCap, Brain,
   BarChart3, ShieldCheck, Terminal, Wallet, ChevronDown,
-  Sparkles, Github, Newspaper, Home, Star, Radar, Calculator
+  Sparkles, Github, Newspaper, Home, Star, Bookmark, Radar, Calculator
 } from 'lucide-react';
 import { Category } from '../types';
 
@@ -35,6 +35,8 @@ interface SidebarProps {
 
 const quickNav = [
   { icon: <Home size={18} />, label: '首页', path: '/' },
+  { icon: <Layers size={18} />, label: '全部工具', path: '/tools' },
+  { icon: <Bookmark size={18} />, label: '我的收藏', path: '/tools?filter=saved' },
   { icon: <Star size={18} />, label: '热门工具', path: '/tools?filter=hot' },
   { icon: <Github size={18} />, label: 'GitHub 热门', path: '/github' },
   { icon: <Newspaper size={18} />, label: 'AI 快讯', path: '/news' },
@@ -62,7 +64,10 @@ export default function Sidebar({ categories, loading }: SidebarProps) {
 
   const isNavActive = (path: string) => {
     if (path === '/') return location.pathname === '/' && !location.search;
-    if (path.includes('?')) return location.pathname + location.search === path;
+    if (path.startsWith('/tools')) {
+      const scope = new URLSearchParams(location.search).get('filter');
+      return location.pathname === '/tools' && path === (scope ? `/tools?filter=${scope}` : '/tools');
+    }
     return location.pathname === path;
   };
 

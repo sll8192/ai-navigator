@@ -1,3 +1,4 @@
+import { FavoritesProvider } from './hooks/useFavorites';
 import { useState, useEffect } from 'react';
 import { Routes, Route } from 'react-router';
 import TopBar from './components/TopBar';
@@ -13,17 +14,16 @@ import { Category } from './types';
 
 function Layout() {
   const [darkMode, setDarkMode] = useState(() => {
-    if (typeof window !== 'undefined') {
+    try {
       return localStorage.getItem('dark-mode') === 'true';
-    }
-    return false;
+    } catch { return false; }
   });
   const home = useHomeData();
   const categories: Category[] = home.data?.categories || [];
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
-    localStorage.setItem('dark-mode', String(darkMode));
+    try { localStorage.setItem('dark-mode', String(darkMode)); } catch { /* session only */ }
   }, [darkMode]);
 
   const toggleDarkMode = () => setDarkMode(prev => !prev);
@@ -49,5 +49,5 @@ function Layout() {
 }
 
 export default function App() {
-  return <Layout />;
+  return <FavoritesProvider><Layout /></FavoritesProvider>;
 }
