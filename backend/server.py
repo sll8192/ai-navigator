@@ -31,12 +31,15 @@ SSL_CTX.verify_mode = ssl.CERT_NONE
 if DATA_DIR not in sys.path:
     sys.path.insert(0, DATA_DIR)
 
+from catalog import Catalog
+
 # ---- 加载工具数据 ----
 def load_data():
     with open(DATA_FILE, 'r', encoding='utf-8') as f:
         return json.load(f)
 
 ALL_DATA = load_data()
+CATALOG = Catalog(ALL_DATA)
 
 
 # ---- 构建工具目录（用于 AI 推荐 prompt） ----
@@ -1208,67 +1211,44 @@ class RequestHandler(BaseHTTPRequestHandler):
 
         elif path == '/api/home':
             categories = ALL_DATA.get('categories', [])
-            total_tools = sum(len(c.get('tools', [])) for c in categories)
+            snapshot = params.get('snapshot') == ['1']
+            repos = ALL_DATA.get('github_trending', []) if snapshot else _get_github_data()
+            news = ALL_DATA.get('ai_news', []) if snapshot else _get_news_data()
             return success_response(self, {
                 'categories': categories,
-                'github_trending': _get_github_data(),
-                'ai_news': _get_news_data(),
-                'hot_tools': ALL_DATA.get('hot_tools', []),
+                'github_trending': repos,
+                'ai_news': news,
+                'hot_tools': CATALOG.hot,
                 'stats': {
-                    'total_tools': total_tools,
+                    'total_tools': len(CATALOG.tools),
                     'total_categories': len(categories),
-                    'total_news': len(_get_news_data()),
-                    'total_github': len(_get_github_data()),
+                    'total_news': len(news),
+                    'total_github': len(repos),
                 },
             })
 
         elif path == '/api/categories':
             return success_response(self, ALL_DATA.get('categories', []))
 
-        elif path == '/api/tools':
-            keyword = params.get('keyword', [''])[0]
-            category = params.get('category', [''])[0]
-            tools = []
-            for cat in ALL_DATA.get('categories', []):
-                if category and cat.get('name') != category and cat.get('slug', cat.get('name')) != category:
-                    continue
-                for t in cat.get('tools', []):
-                    if keyword:
-                        kw = keyword.lower()
-                        if kw not in t.get('name', '').lower() and kw not in t.get('description', '').lower():
-                            continue
-                    tools.append({**t, 'category_name': cat.get('name', '')})
-            return success_response(self, tools)
+        elif path in ('/api/tools', '/api/search'):
+            keyword = params.get('keyword', [''])[0].strip()
+            if path == '/api/search' and not keyword:
+                return success_response(self, [])
+            return success_response(self, CATALOG.search(
+                keyword, params.get('category', [''])[0], params.get('filter') == ['hot']
+            ))
 
         elif path == '/api/category':
-            slug = params.get('slug', [''])[0]
-            for cat in ALL_DATA.get('categories', []):
-                if cat.get('slug', cat.get('name')) == slug or cat.get('name') == slug:
-                    return success_response(self, cat)
+            category = CATALOG.categories.get(params.get('slug', [''])[0])
+            if category:
+                return success_response(self, category)
             return error_response(self, '分类不存在', 404)
 
         elif path == '/api/tool':
-            tool_id = params.get('id', [''])[0]
-            for cat in ALL_DATA.get('categories', []):
-                for t in cat.get('tools', []):
-                    if t.get('id') == tool_id:
-                        return success_response(self, {**t, 'category_name': cat.get('name', '')})
+            tool = CATALOG.detail(params.get('id', [''])[0])
+            if tool:
+                return success_response(self, tool)
             return error_response(self, '工具不存在', 404)
-
-        elif path == '/api/search':
-            keyword = params.get('keyword', [''])[0]
-            cat_filter = params.get('category', [''])[0]
-            if not keyword:
-                return success_response(self, [])
-            results = []
-            kw = keyword.lower()
-            for cat in ALL_DATA.get('categories', []):
-                if cat_filter and cat.get('name') != cat_filter:
-                    continue
-                for t in cat.get('tools', []):
-                    if kw in t.get('name', '').lower() or kw in t.get('description', '').lower():
-                        results.append({**t, 'category_name': cat.get('name', '')})
-            return success_response(self, results)
 
         elif path == '/api/github-trending':
             return success_response(self, _get_github_data())
@@ -1277,7 +1257,7 @@ class RequestHandler(BaseHTTPRequestHandler):
             return success_response(self, _get_news_data())
 
         elif path == '/api/hot-tools':
-            return success_response(self, ALL_DATA.get('hot_tools', []))
+            return success_response(self, CATALOG.hot)
 
         else:
             return error_response(self, '接口不存在', 404)
