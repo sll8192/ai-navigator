@@ -69,3 +69,9 @@ npm run build --prefix frontend
 ```
 
 后端测试通过临时回环端口验证接口，无需启动开发服务器。详见[工具发现与选型需求及验收用例](docs/catalog.md)。
+
+## 许可范围
+
+本仓库中由项目作者拥有版权的源代码、测试和构建脚本采用 [MIT 许可证](LICENSE)。
+
+本项目的 MIT 授权不覆盖第三方数据、素材和依赖。包括 `backend/data.json`、`backend/scraped_sites.json`、`static/news.json` 中收录的第三方内容，以及截图中出现的第三方标识、图像和文字。构建产物中嵌入的这些内容仍受各自的许可或使用条款约束。第三方软件包沿用各自的许可证。
